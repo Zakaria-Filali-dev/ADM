@@ -1,0 +1,65 @@
+@startuml SD-ADM-F3
+' SD-ADM-F3 - Enroll an admitted applicant (UC-ADM-03, extended by UC-ADM-04).
+' Main flow + exception flow (confirmation deadline missed).
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 20
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #333333
+skinparam NoteBackgroundColor #FFFFE0
+skinparam NoteBorderColor #888888
+autonumber
+hide footbox
+title SD-ADM-F3 - Enroll an admitted applicant (UC-ADM-03, UC-ADM-04)
+
+actor "Applicant" as APL
+participant ":EnrollmentService" as ES
+participant "application:Application" as APP
+participant "next:Application" as NEXT
+participant ":AdmissionCampaign" as AC
+participant ":PaymentGateway\n<<external actor>>" as PAY
+participant ":UniversityIdentityService\n<<external actor>>" as IDS
+participant ":TimetablingService\n<<external actor>>" as TIM
+participant ":NotificationService\n<<external actor>>" as NS
+
+APL -> ES : confirmEnrollment(application, today)
+activate ES
+ES -> APP : isConfirmationOpen(today)
+APP --> ES : open
+
+alt deadline missed - exception flow (extension UC-ADM-04)
+  ES -> ES : releaseSeat(application, today)
+  activate ES #DDDDDD
+  ES -> APP : expire()
+  note right of APP : ACCEPTED -> EXPIRED
+  ES -> AC : findNextWaitlisted(specialty)
+  AC --> ES : Optional(next)
+  opt a waitlisted application exists
+    ES -> AC : confirmationDeadline(today)
+    AC --> ES : newDeadline
+    ES -> NEXT : promote(newDeadline)
+    note right of NEXT : WAITLISTED -> ACCEPTED\n(best score first, BR-ADM-09)
+    ES -> NS : send(nextApplicant, "A seat is available for you")
+  end
+  deactivate ES
+  ES --> APL : AdmissionException("Deadline missed: seat released")
+else deadline respected - main flow
+  ES -> PAY : charge(applicant, registrationFee)
+  PAY --> ES : true
+  create participant "student:Student" as STU
+  ES -> STU : <<create>> new Student(..., registrationNumber, "L1", specialty)
+  ES -> IDS : createAccount(student)
+  ES -> TIM : registerStudent(student)
+  ES -> APP : confirmEnrollment(student)
+  note right of APP : ACCEPTED -> ENROLLED
+  ES -> NS : send(applicant, "Welcome, your registration number is ...")
+  NS --> ES : sent
+  ES --> APL : student
+end
+deactivate ES
+@enduml

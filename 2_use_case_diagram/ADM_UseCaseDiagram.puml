@@ -1,0 +1,64 @@
+@startuml ADM_UseCaseDiagram
+' UniSys - ADM (Admissions) - Use case diagram for F1, F2 and F3
+' Notation follows the UML@Classroom lecture (Week 5): system boundary, actors outside,
+' associations = plain lines, <<extend>> arrow from the extending to the base use case.
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
+skinparam nodesep 40
+skinparam ranksep 90
+skinparam usecase {
+  BackgroundColor #EEEEEE
+  BorderColor #333333
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+title UniSys - ADM (Admissions) - Use case diagram (F1, F2, F3)
+
+' ---- primary actors (human) ----
+actor "Applicant" as APL
+actor "Admissions\nOfficer" as OFF
+
+rectangle "ADM - Admissions" as SYS {
+  usecase "UC-ADM-01\nSubmit application\n(F1)" as UC1
+  usecase "UC-ADM-02\nReview and decide\napplication (F2)" as UC2
+  usecase "UC-ADM-03\nEnroll admitted applicant (F3)\n--\nextension points:\nlate confirmation" as UC3
+  usecase "UC-ADM-04\nRelease seat and promote\nnext waitlisted applicant (F3)" as UC4
+}
+
+' ---- secondary actors (non-human, <<actor>> notation) ----
+rectangle "<<actor>>\nNotification Service" as NS
+rectangle "<<actor>>\nPayment Gateway\n(CCP / Edahabia)" as PAY
+rectangle "<<actor>>\nUniversity Identity\nService" as IDS
+rectangle "<<actor>>\nTimetabling (TIM)" as TIM
+
+APL -- UC1
+OFF -- UC2
+APL -- UC3
+
+UC1 -- NS
+UC2 -- NS
+UC3 -- NS
+UC3 -- PAY
+UC3 -- IDS
+UC3 -- TIM
+
+UC4 .> UC3 : <<extend>>
+note on link
+  Condition: {confirmation deadline missed}
+  Extension point: late confirmation
+end note
+
+@enduml
