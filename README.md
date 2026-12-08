@@ -23,9 +23,9 @@ ADM takes a candidate from application to enrollment. It has three features:
 ```
 README.md
 1_requirements/        ADM_Requirements.md  +  ADM_Requirements.pdf
-2_use_case_diagram/    ADM_UseCaseDiagram.puml / .png / .pdf
-3_class_diagram/       ADM_ClassDiagram.puml / .png / .pdf
-4_sequence_diagrams/   SD-ADM-F1, SD-ADM-F2, SD-ADM-F3  (.puml / .png / .pdf each)
+2_use_case_diagram/    ADM_UseCaseDiagram.png / .pdf
+3_class_diagram/       ADM_ClassDiagram.png / .pdf
+4_sequence_diagrams/   SD-ADM-F1, SD-ADM-F2, SD-ADM-F3  (.png / .pdf each)
 5_java_skeleton/src/   unisys/core/  (6 shared core classes, unchanged)
                        unisys/adm/   (ADM classes, services, interfaces, AdmissionDemo)
 ```
